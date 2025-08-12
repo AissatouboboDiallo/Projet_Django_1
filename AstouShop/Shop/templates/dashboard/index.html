@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% include 'composants/top_page.html' with name="Dashboard"  %}
+
+
+<div class="main_content">
+
+<div class="section">
+	<div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-4">
+                <div class="dashboard_menu">
+                    <ul class="nav nav-tabs flex-column" role="tablist">
+                      <li class="nav-item">
+                        <a class="nav-link {% if page == 'index' %} active{% endif %} " id="dashboard-tab" data-bs-toggle="tab" href="#dashboard" role="tab" aria-controls="dashboard" aria-selected="false"><i class="ti-layout-grid2"></i>Dashboard</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link {% if page == 'orders' %} active{% endif %}  " id="orders-tab" data-bs-toggle="tab" href="#orders" role="tab" aria-controls="orders" aria-selected="false"><i class="ti-shopping-cart-full"></i>Orders</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link {% if page == 'address' %} active{% endif %} " id="address-tab" d href="{% url 'dashboard:address' %}" role="tab" aria-controls="address" aria-selected="true"><i class="ti-location-pin"></i>My Address</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link {% if page == 'account-detail' %} active{% endif %} " id="account-detail-tab"  href="{% url 'dashboard:account'  %}" role="tab" aria-controls="account-detail" aria-selected="true"><i class="ti-id-badge"></i>Account details</a>
+                      </li>
+                      <li class="nav-item">
+                        <a class="nav-link {% if page == 'logout' %} active{% endif %} " id="logout-tab"  href="#logout" data-bs-toggle="tab" role="tab" aria-controls="logout" aria-selected="true" ><i class="ti-lock"></i>Logout</a>
+                      </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-9 col-md-8">
+                <div class="tab-content dashboard_content">
+                  	<div class="tab-pane fade {% if page == 'index' %} active show {% endif %}" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
+                    	<div class="card">
+                        	<div class="card-header">
+                                <h3>Dashboard</h3>
+                            </div>
+                            <div class="card-body">
+                    			<p>From your account dashboard. you can easily check &amp; view your <a href="javascript:void(0);" onclick="$('#orders-tab').trigger('click')">recent orders</a>, manage your <a href="javascript:void(0);" onclick="$('#address-tab').trigger('click')">shipping and billing addresses</a> and <a href="javascript:void(0);" onclick="$('#account-detail-tab').trigger('click')">edit your password and account details.</a></p>
+                            </div>
+                        </div>
+                  	</div>
+                  	<div class="tab-pane fade {% if page == 'logout' %} active show {% endif %} " id="logout" role="tabpanel" aria-labelledby="logout-tab">
+                    	<div class="card">
+                        	<div class="card-header">
+                                <h3>Logout</h3>
+                            </div>
+                            <div class="card-body">
+                    			<p>From your account dashboard. you can easily check &amp; view your <a href="javascript:void(0);" onclick="$('#orders-tab').trigger('click')">recent orders</a>, manage your <a href="javascript:void(0);" onclick="$('#address-tab').trigger('click')">shipping and billing addresses</a> and <a href="javascript:void(0);" onclick="$('#account-detail-tab').trigger('click')">edit your password and account details.</a></p>
+                                <button type="submit" class="btn btn-fill-out py-2" name="submit" value="Submit">Logout</button>
+                            </div>
+                        </div>
+                  	</div>
+                  	<div class="tab-pane fade {% if page == 'orders' %} active show {% endif %}" id="orders" role="tabpanel" aria-labelledby="orders-tab">
+                    	<div class="card">
+                        	<div class="card-header">
+                                <h3>Orders</h3>
+                            </div>
+                            <div class="card-body">
+                    			<div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Order</th>
+                                                <th>Date</th>
+                                                <th>Status</th>
+                                                <th>Total</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>#1234</td>
+                                                <td>March 15, 2020</td>
+                                                <td>Processing</td>
+                                                <td>$78.00 for 1 item</td>
+                                                <td><a href="#" class="btn btn-fill-out btn-sm">View</a></td>
+                                            </tr>
+                                            <tr>
+                                                <td>#2366</td>
+                                                <td>June 20, 2020</td>
+                                                <td>Completed</td>
+                                                <td>$81.00 for 1 item</td>
+                                                <td><a href="#" class="btn btn-fill-out btn-sm">View</a></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                  	</div>
+					<div class="tab-pane fade  {% if page == 'address' %} active show {% endif %} " id="address" role="tabpanel" aria-labelledby="address-tab">
+                    	<div class="row">
+                            {% if form_edit_address %}
+                                <div class=" row col-lg-12 ">
+                                <form method="POST" class="address-form">
+                                    {% csrf_token %}
+                                    {{form_edit_address}}
+                                    <button type="submit" class="btn btn-success mt-2 " >Update</button>
+                                    <a href="{% url 'dashboard:address' %}" class="btn btn-success mt-2 address-cancel " > Cancel </a>
+                                </form>
+                            </div>
+                            
+                            {% else %}
+
+                            <button type="button" class="btn btn-fill-out mb-2 col-lg-2 address-add ">Add </button>
+                            <div class=" row col-lg-12 ">
+                                <form method="POST" class="address-form d-none">
+                                    {% csrf_token %}
+                                    {{form_address}}
+                                    <button type="submit" class="btn btn-success mt-2 " >Save</button>
+                                    <button type="reset" class="btn btn-success mt-2 address-cancel " > Cancel </button>
+                                </form>
+                            </div>
+                            <div class="row address-content ">
+                            {% for address in addresses %}
+                        	<div class="col-lg-6   ">
+                                <div class="card mb-3 mb-lg-0">
+                                    <div class="card-header">
+                                        <h3>{{address.type}}</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <address>{{address.street}}<br>{{address.code_postal}}<br>{{address.city}} <br>{{address.full_name}} <br> {{address.more_details}}</address>
+                                        <p>{{address.state}}</p>
+                                        <div class="row d-flex">
+                                                <a href="{% url 'dashboard:edit_address' address.id %}" class="btn btn-fill-out address-edit col-lg-4 ">Edit</a>
+                                                                                                <!-- Modal -->
+                                                <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                                    <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="exampleModalLongTitle">Modal title</h5>
+                                                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Êtes-vous sûr de vouloir supprimer cette addresse ?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                        <form action="{% url 'dashboard:delete_address' address.id %}" method="post" class="col-lg-3">
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="_method" value="Delete">
+                                                            <button type="submit" class="btn btn-fill-out address-delete" >Delete</button>
+                                                        </form>
+                                                    </div>
+                                                    </div>
+                                                </div>
+                                                </div>
+                                                
+                                                <button type="button" class="btn btn-fill-out   offset-1 col-lg-4 "   data-bs-toggle="modal" data-bs-target="#exampleModalCenter">
+                                                    Delete
+                                                </button>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                         {% endif %}
+                        </div>
+                           
+                        </div>
+					</div>
+                    <div class="tab-pane fade {% if page == 'account-detail' %} active show {% endif %}" id="account-detail" role="tabpanel" aria-labelledby="account-detail-tab">
+						<div class="card">
+                        	<div class="card-header">
+                                <h3>Account Details</h3>
+                            </div>
+                            <div class="card-body">
+                                {% if account_form %}
+                                <form  method="POST">
+                                    <div class="row">
+                                            {% csrf_token %}
+                                        <div class="form-group col-md-6 mb-3">
+                                                <label>First Name <span class="required">*</span></label>
+                                                {{account_form.first_name}}
+                                                {% if account_form.first_name.errors %}
+                                                {% for error in account_form.first_name.errors  %}
+                                                    <div class="text-danger">
+                                                        {{error}}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="form-group col-md-6 mb-3">
+                                                <label>Last Name <span class="required">*</span></label>
+                                                {{account_form.last_name}}
+                                                {% if account_form.last_name.errors %}
+                                                {% for error in account_form.last_name.errors  %}
+                                                    <div class="text-danger">
+                                                        {{error}}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="form-group col-md-12 mb-3">
+                                        	<label>Email Address <span class="required">*</span></label>
+                                            {{account_form.email}}
+                                            {% if account_form.email.errors %}
+                                                {% for error in account_form.email.errors  %}
+                                                    <div class="text-danger">
+                                                        {{error}}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="form-group col-md-12 mb-3">
+                                        	<label>Username <span class="required">*</span></label>
+                                            {{account_form.username}}
+                                            {% if account_form.username.errors %}
+                                                {% for error in account_form.username.errors  %}
+                                                    <div class="text-danger">
+                                                        {{error}}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-12">
+                                                <button type="submit" class="btn btn-fill-out " name="submit" value="Submit">Save</button>
+                                        </div>
+                                    </div>
+                                    
+                                </form>
+
+                                <div class="col-md-12">
+                                        <a href="{% url 'dashboard:mot_pass_changer' %}" class="btn btn-fill-out mt-2 " >Modify Password</a>
+                                </div>
+                                {% else %}
+                                <form action="{% url 'dashboard:mot_pass_changer' %}"  method="POST" name="enq">
+                                    {% csrf_token %}
+                                    <div class="row">
+                                        
+                                        <div class="form-group col-md-12 mb-3">
+                                        	<label>Current Password <span class="required">*</span></label>
+                                            {{form_edit.old_password}}
+                                            {% if form_edit.old_password.errors %}
+                                                {% for error in form_edit.old_password.errors  %}
+                                                    <div class="text-danger">
+                                                        {{error}}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="form-group col-md-12 mb-3">
+                                        	<label>New Password <span class="required">*</span></label>
+                                            {{form_edit.new_password1}}
+                                            {% if form_edit.new_password1.errors %}
+                                                {% for error in form_edit.new_password1.errors  %}
+                                                    <div class="text-danger">
+                                                        {{error}}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="form-group col-md-12 mb-3">
+                                        	<label>Confirm Password <span class="required">*</span></label>
+                                            {{form_edit.new_password2}}
+                                            {% if form_edit.new_password2.errors %}
+                                                {% for error in form_edit.new_password2.errors  %}
+                                                    <div class="text-danger">
+                                                        {{error}}
+                                                    </div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-12">
+                                            <button type="submit" class="btn btn-fill-out" name="submit" value="Submit">Save</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            {% endif %}
+                            </div>
+                        </div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+</div>
+
+
+{% endblock %}
+
+
+
+{% block scripts %}
+<script>
+    const add=document.querySelector('.address-add')
+    const form = document.querySelector('.address-form')
+    const cancel=document.querySelector('.address-cancel')
+    function handleClick(e) {
+        form.classList.toggle('d-none')
+        add.classList.toggle('d-none')
+    }
+   
+    add.addEventListener('click', handleClick)
+    cancel.addEventListener('click',handleClick)
+
+</script>
+
+{% endblock %}
