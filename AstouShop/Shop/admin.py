@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from Shop.models import  Setting, Slider , Collection, Image, Category, Products, Social,Page, NavCollection, Transporteur
+from Shop.models import  Setting, Slider , Collection, Image, Category, Products, Social,Page, NavCollection, Transporteur, Order, OrderDetail, Method
 
 # pour le ckeditor dans le admin 
 from django.db import models 
@@ -111,7 +111,25 @@ class ListTransporteur(admin.ModelAdmin):
         models.TextField : {'widget': CKEditorWidget }
     }
 
+class ListOrder(admin.ModelAdmin):
+    list_display=('client_name','billing_address','order_cost_ttc','taxe','is_paid','payement_method','chipping_address')
+    
+class ListOrderDetail(admin.ModelAdmin):
+    list_display=('product_name','quantity','sub_total_ht','solde_price','taxe','sub_total_ttc','order')
 
+class MethodAdmin(admin.ModelAdmin):
+    list_display=('name','description','is_avaible','display_image',)
+    list_editable=('is_avaible',)
+    list_display_links=('name',)
+    search_fields=('created_at','name',)
+    
+    def display_image(self, obj):
+        first_image= obj.logo 
+        if not first_image:
+            return ''
+        return format_html(f"<img src={first_image.url} width=40px heitgh=40px />")
+    display_image.short_description='Logo'
+    
 admin.site.register(Slider,ListSlider)
 admin.site.register(Collection, ListCollection)
 admin.site.register(Category, ListCategory)
@@ -122,3 +140,6 @@ admin.site.register(Social,SocialAdmin)
 admin.site.register(Page,PageAdmin)
 admin.site.register(NavCollection, ListNavCollection)
 admin.site.register(Transporteur, ListTransporteur)
+admin.site.register(Order, ListOrder)
+admin.site.register(OrderDetail, ListOrderDetail)
+admin.site.register(Method, MethodAdmin)

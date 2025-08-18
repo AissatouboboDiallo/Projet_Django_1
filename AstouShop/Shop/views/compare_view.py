@@ -4,6 +4,8 @@ from Shop.services.compare_service import CompareService
 
 def compare_index(request):
     compare= CompareService.get_compared_products_details(request)
+    if not compare:
+        return redirect('shop:home')
     return render(request,'shop/compare.html', {
         'compare':compare
     })

@@ -21,3 +21,9 @@ class Address(models.Model):
 
     def __str__(self):
         return f"{self.street}, {self.city}, {self.state}, {self.code_postal}"
+    
+    def getAddress(self):
+        address= [
+            self.name, self.full_name, self.street, self.city, self.state, self.code_postal
+        ]
+        return address     

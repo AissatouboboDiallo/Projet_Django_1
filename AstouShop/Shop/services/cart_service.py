@@ -61,7 +61,7 @@ class CartService:
             request.session['carrier']= id_carrier
         
         carrier = get_object_or_404(Transporteur, id=id_carrier) 
-        
+
         if not carrier:
             carrier = Transporteur.objects.first()
         
@@ -91,6 +91,7 @@ class CartService:
                 result['cart_count'] += quantity
         
         result['carrier_name'] = carrier.name
+        result['carrier_price'] = carrier.price
         result['carrier_id'] = carrier.id
         result['shipping_price'] = round(carrier.price, 2)
         result['taxe_amount'] = round(result['sub_total'] / (1 + tax_rate) * tax_rate, 2)

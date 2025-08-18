@@ -1,12 +1,86 @@
 {% extends 'base_checkout.html' %}
 {% load priceFilter %}
 
+{% block strip %}
+<script src="https://js.stripe.com/basil/stripe.js"></script>
+{% endblock %}
+
 {% block content %}
 
 
 <div  class="main_content">
     <div  class="section">
         <div  class="container">
+            {% if not user.is_authenticated %} <!--  Si l'utilisateur est deconnecté   -->              
+                     <div  class="row">
+                                <div  class="col-lg-6">
+                                    <div  class="toggle_info"><span ><i
+                                                class="fas fa-user"></i>Returning customer? <a
+                                                href="#loginform" data-bs-toggle="collapse"
+                                                aria-expanded="false" class="collapsed">Click here to login</a></span></div>
+                                    <div  id="loginform" class="panel-collapse collapse login_form">
+                                        <div  class="panel-body">
+                                            <p >If you have shopped with us before, please enter your
+                                                details below. If you are a new customer, please proceed to the Billing &amp;
+                                                Shipping section.</p>
+                                            <form  action="{% url 'shop:login_checkout' %}" method="post" id="formLoginCheckout" >
+                                                    {% csrf_token %}
+                                                
+                                                <div  class="invalid-form text-danger mb-3 ">
+                                                    
+                                                </div>
+                                                <div  class="form-group mb-3"><input
+                                                        type="email"  name="email"
+                                                        placeholder="Username Or Email" class="form-control">
+                                                </div>
+                                                 <div  class="emailError text-danger">
+                                                    
+                                                </div>
+                                                <div  class="form-group mb-3"><input
+                                                         type="password" name="password"
+                                                        placeholder="Password" class="form-control">
+                                                </div>
+                                                <div  class="passwordError text-danger">
+                                                    
+                                                </div>
+                                                <div  class="form-group mb-3">
+                                                    <button  type="submit" name="login"
+                                                        class="btn btn-fill-out btn-block">Log in</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div  class="col-lg-6">
+                                    <div  class="toggle_info"><span ><i
+                                                class="fas fa-tag"></i>Have a coupon? <a
+                                                href="#coupon" data-bs-toggle="collapse"
+                                                aria-expanded="false" class="collapsed">Click here to enter your code</a></span>
+                                    </div>
+                                    <div  id="coupon" class="panel-collapse collapse coupon_form">
+                                        <div  class="panel-body">
+                                            <p >If you have a coupon code, please apply it below.</p>
+                                            <div  class="coupon field_form input-group"><input
+                                                    type="text" value="" placeholder="Enter Coupon Code.."
+                                                    class="form-control">
+                                                <div  class="input-group-append"><button
+                                                        type="submit" class="btn btn-fill-out btn-sm">Apply
+                                                        Coupon</button></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                    </div>
+                            <div  class="row">
+                                <div  class="col-12">
+                                    <div  class="medium_divider"></div>
+                                    <div  class="divider center_icon"><i 
+                                            class="linearicons-credit-card"></i></div>
+                                    <div  class="medium_divider"></div>
+                                </div>
+                            </div>
+                    
+            {% endif %}
             
             <div  class="row">
                 <div  class="col-md-6">
@@ -16,23 +90,25 @@
                         {% if user.is_authenticated %}
                             {% if user.addresses.all %}  <!--  Si l'utilisateur a des addresse alors  -->
                                  <!--  select de toutes les addresse  -->
-                            <select name="address_billing_id" id="address_billing_id" class="form-control">
-                                {% for address in  user.addresses.all %} <!--  on les affiche   -->
-                                    <option value="{{address.id }}"> {{address.full_name}} - {{address.street}} {{address.city}} {{address.code_postal}} {{address.state}}  </option>
-                                {% endfor %}
+                            <select name="address_billing" id="address_billing" class="form-control">
+                                 <option value="0" >-- choose address --</option>
+                                  {% for address in  user.addresses.all %} <!--  on les affiche   -->                                    
+                                    <option value="{{address.id }}" {% if address.id == address_billing_select %} selected {% endif %} > {{address.full_name}} - {{address.street}} {{address.city}} {{address.code_postal}} {{address.state}}  </option>
+                                  {% endfor %}
                             </select>                           
                                 <!--  checkbox de demande d'addresse de facturation -->
                                 <div class="form-check form-switch"> 
-                                    <input class="form-check-input" type="checkbox" role="switch" id="add_shipping_address" >
+                                    <input class="form-check-input" type="checkbox" role="switch" id="add_shipping_address" {% if address_shipping_select %} checked {% endif %} >
                                     <label class="form-check-label" for="add_shipping_address">veux-tu ajouter une addresse de facturation ? </label>
                                 </div>
 
                                  <!--  select à afficher uniquement s'il veut une autre addresse de facturation  -->
-                                <div class="heading_s1 d-none  m-3 " id="select_shipping">
+                                <div class=" {% if address_shipping_select %}  heading_s1 m-3 {% else %} heading_s1 d-none  m-3 {% endif %}  " id="select_shipping">
                                     <h4 >Shipping Details</h4>
-                                    <select name="address_billing_id" id="address_billing_id" class="form-control">
+                                    <select name="address_shipping" id="address_shipping" class="form-control">
+                                        <option value="">-- choose address shipping --</option>
                                     {% for address in  user.addresses.all %} <!--  on les affiche   -->
-                                        <option value="{{address.id }}"> {{address.full_name}} - {{address.street}} {{address.city}} {{address.code_postal}} {{address.state}}  </option>
+                                        <option value="{{address.id }}" {% if address.id == address_shipping_select %} selected {% endif %} > {{address.full_name}} - {{address.street}} {{address.city}} {{address.code_postal}} {{address.state}}  </option>
                                     {% endfor %}
                                     </select> 
                                 </div>
@@ -47,11 +123,8 @@
                                     {{form_address}}
                                 <button type="submit" class="btn btn-fill-out mt-2 ">Save </button>
                                 </form>
-                        
 
-
-                            {% else %}
-
+                           {% else %}  <!--  Sinon il n'a pas d'addresse   --> 
 
                             <form action="" method="post">
                                 {% csrf_token %}
@@ -59,7 +132,15 @@
                                 <button type="submit" class="btn btn-fill-out mt-2 ">Save </button>
                             </form>
                             {% endif %}
+                        {% else %}
+                        <form action="" method="post">
+                                {% csrf_token %}
+                                    {{form_address}}
+                                <button type="submit" class="btn btn-fill-out mt-2 ">Save </button>
+                         </form>
+
                         {% endif %}
+
                     </div>
 
                     <div  class="heading_s1">
@@ -132,36 +213,183 @@
                         </div>
                         <div  class="payment_method">
                            
-                        </div><a  href="#" class="btn btn-fill-out btn-block">Pay now
-                            ( {{request.session.panier.sub_total_with_shipping | formater_prix}})</a>
+                        </div> {% if ready_to_pay %} 
+                                    <a  href="#" class="btn btn-fill-out btn-block" data-bs-toggle="modal" data-bs-target="#paiementMethod">Pay now
+                                    ( {{request.session.panier.sub_total_with_shipping | formater_prix}})</a>
+                               {% endif %}
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Modal DE PAIEMENT -->
+<div class="modal fade" id="paiementMethod" tabindex="-1" aria-labelledby="paiementMethodLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-center ">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="paiementMethodLabel">Modal title</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+         <!-- Display a payment form -->
+            <form id="payment-form">
+            <label>
+                Email
+                <input type="text" id="email"
+            /></label>
+            <div type="text" id="email-errors"></div>
+            <h4>Payment</h4>
+            <div id="payment-element">
+                <!--Stripe.js injects the Payment Element-->
+            </div>
+            <button id="submit">
+                <div class="spinner hidden" id="spinner"></div>
+                <span id="button-text">Pay now</span>
+            </button>
+            <div id="payment-message" class="hidden"></div>
+            </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 {% endblock %}
 
 {% block scripts %}
 <script>
     const option= document.querySelector('select.select_carrier')
+    const form= document.querySelector('#formLoginCheckout')
+
+    // les chargements des addresses de payement 
+    const optionBilling= document.querySelector('select#address_billing')
+    const optionShipping= document.querySelector('select#address_shipping')
+
+    
+    function handlePay (e) {
+        console.log(e.currentTarget.value)
+        const {name, value, type } = e.target
+        if (! value) {
+            return
+        }
+        const queryParams = new URLSearchParams(window.location.search)
+        if(queryParams.has(name)) {
+            if( value == queryParams.get(name)) {
+                return 
+            }
+            queryParams.set(name, value)
+        } else {
+            queryParams.append(name, value)
+        }
+        const newUrl= `${window.location.origin}${window.location.pathname}?${queryParams.toString()}`
+
+        console.log(queryParams)
+        
+        console.log(newUrl)
+        
+        window.location.href=  newUrl;
+
+    }
+
+
+    if (optionBilling) {
+        optionBilling.addEventListener('change', handlePay)
+    }
+    if (optionShipping) {
+        optionShipping.addEventListener('change', handlePay)
+    }
+    
+
+    // La fonction d'envoie des données d'un formulaire pour connecter le user qui veut effectuer l'achat  
+
+    function handleSubmit(e) {
+        e.preventDefault()   // bloque l'envoie par defaut du formulaire 
+        const formData= new FormData(e.currentTarget)      // pour recupérer les données du formulaire  
+        const email = formData.get('email')  
+        const password = formData.get('password')
+        const token = formData.get('csrfmiddlewaretoken')
+
+        if (email.trim() === '') {
+            e.currentTarget.querySelector('.emailError').textContent=' Veuillez renseigner le champ Email '
+        } else {
+             e.currentTarget.querySelector('.emailError').textContent=''
+        }
+        if (password.trim() === '') {
+            e.currentTarget.querySelector('.passwordError').textContent=' Veuillez renseigner le password !'
+        } else {
+             e.currentTarget.querySelector('.passwordError').textContent=''
+        }
+
+        console.log({email, password})
+        formData.append('email', email)
+        formData.append('password', password)
+        formData.append('token', token)
+
+        console.log(formData)
+
+        fetch("{% url 'shop:login_checkout' %}", {method :'POST', body : formData} )
+        .then(response => response.json())
+        .then(data => {
+            if( data.isSuccess === false ) {
+                document.querySelector('.invalid-form').textContent=' les informations fournis sont incorrectes ❌ '
+            }
+
+            else {
+                document.querySelector('.invalid-form').textContent=' '
+                window.location.href =window.location.href
+            }
+            
+            })
+
+    }
+    if (form) {
+        form.addEventListener('submit', handleSubmit)
+    }
+    
+
+
+    /* les checkbox d'ajout d'adresse  */
+
     const inputChecked= document.querySelector('input#add_new_address')
     const inputShippingChecked= document.querySelector('input#add_shipping_address')
+    
     function displayForm(e) {      
-          document.querySelector('form#form_new_address').classList.toggle('d-none')   
+           const formNewAddress = document.querySelector('form#form_new_address');
+        if (formNewAddress) {
+            formNewAddress.classList.toggle('d-none');
+        }   
     }
 
      function displaySelect(e) {      
-          document.querySelector('div#select_shipping').classList.toggle('d-none')   
+        const selectShipping = document.querySelector('div#select_shipping');
+        if (selectShipping) {
+            selectShipping.classList.toggle('d-none');
+        } else {
+            console.log("il n'est pas afficher ma belle ! ")
+        }  
     }
 
-    inputChecked.addEventListener('change', displayForm )
-    inputShippingChecked.addEventListener('change', displaySelect )
+    if (inputChecked) {
+    inputChecked.addEventListener('change', displayForm)
+    } else {
+        console.log(" checkeBox new address est nulllllllll ma belle ! ")
+    }
+    if (inputShippingChecked) {
+        inputShippingChecked.addEventListener('change', displaySelect)
+    } else {
+        console.log(" checkeBox  address shipping  est nulllllllll ma belle ! ")
+    }
 
     /*  Fonction d'envoie de donnée via l'url  */
+
     function handleChange(e) {
         console.log(e.currentTarget.value)
-        const {name, value} = event.target
+        const {name, value} = e.target
         if (! value) {
             return
         }
@@ -184,5 +412,129 @@
 
     }
     option.addEventListener('change', handleChange)
+</script>
+
+<script>
+    // This is your test publishable API key.
+const stripe = Stripe("{{ public_key }}");
+
+
+let checkout;
+initialize();
+const emailInput = document.getElementById("email");
+const emailErrors = document.getElementById("email-errors");
+
+const validateEmail = async (email) => {
+  const updateResult = await checkout.updateEmail(email);
+  const isValid = updateResult.type !== "error";
+
+  return { isValid, message: !isValid ? updateResult.error.message : null };
+};
+
+document
+  .querySelector("#payment-form")
+  .addEventListener("submit", handleSubmit);
+
+// Fetches a Checkout Session and captures the client secret
+async function initialize() {
+  const promise = fetch("/create-checkout-session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  })
+    .then((r) => r.json())
+    .then((r) => r.clientSecret);
+
+  const appearance = {
+    theme: 'stripe',
+  };
+  checkout = await stripe.initCheckout({
+    fetchClientSecret: () => promise,
+    elementsOptions: { appearance },
+  });
+
+  checkout.on('change', (session) => {
+    // Handle changes to the checkout session
+  });
+
+  document.querySelector("#button-text").textContent = `Pay ${
+    checkout.session().total.total.amount
+  } now`;
+  emailInput.addEventListener("input", () => {
+    // Clear any validation errors
+    emailErrors.textContent = "";
+    emailInput.classList.remove("error");
+  });
+
+  emailInput.addEventListener("blur", async () => {
+    const newEmail = emailInput.value;
+    if (!newEmail) {
+      return;
+    }
+
+    const { isValid, message } = await validateEmail(newEmail);
+    if (!isValid) {
+      emailInput.classList.add("error");
+      emailErrors.textContent = message;
+    }
+  });
+
+  const paymentElement = checkout.createPaymentElement();
+  paymentElement.mount("#payment-element");
+}
+
+async function handleSubmit(e) {
+  e.preventDefault();
+  setLoading(true);
+
+  const email = document.getElementById("email").value;
+  const { isValid, message } = await validateEmail(email);
+  if (!isValid) {
+    emailInput.classList.add("error");
+    emailErrors.textContent = message;
+    showMessage(message);
+    setLoading(false);
+    return;
+  }
+
+  const { error } = await checkout.confirm();
+
+  // This point will only be reached if there is an immediate error when
+  // confirming the payment. Otherwise, your customer will be redirected to
+  // your `return_url`. For some payment methods like iDEAL, your customer will
+  // be redirected to an intermediate site first to authorize the payment, then
+  // redirected to the `return_url`.
+  showMessage(error.message);
+
+  setLoading(false);
+}
+
+// ------- UI helpers -------
+
+function showMessage(messageText) {
+  const messageContainer = document.querySelector("#payment-message");
+
+  messageContainer.classList.remove("hidden");
+  messageContainer.textContent = messageText;
+
+  setTimeout(function () {
+    messageContainer.classList.add("hidden");
+    messageContainer.textContent = "";
+  }, 4000);
+}
+
+// Show a spinner on payment submission
+function setLoading(isLoading) {
+  if (isLoading) {
+    // Disable the button and show a spinner
+    document.querySelector("#submit").disabled = true;
+    document.querySelector("#spinner").classList.remove("hidden");
+    document.querySelector("#button-text").classList.add("hidden");
+  } else {
+    document.querySelector("#submit").disabled = false;
+    document.querySelector("#spinner").classList.add("hidden");
+    document.querySelector("#button-text").classList.remove("hidden");
+  }
+}
+
 </script>
 {% endblock %}

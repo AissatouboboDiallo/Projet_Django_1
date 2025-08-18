@@ -8,3 +8,6 @@ from Shop.models.Setting import Setting
 from Shop.models.Social import Social
 from Shop.models.Page import Page
 from Shop.models.Transporteur import Transporteur
+from Shop.models.Order import Order
+from Shop.models.OrderDetail import OrderDetail
+from Shop.models.Method import Method 
