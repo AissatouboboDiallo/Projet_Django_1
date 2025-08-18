@@ -1,6 +1,6 @@
 from django.urls import path
 from Shop.views.shop_index import index ,display_page, detailProduct, shop
-from Shop.views import cart_view, compare_view, like_view
+from Shop.views import cart_view, compare_view, like_view, checkout_view
 
 app_name='shop'
 
@@ -27,5 +27,8 @@ urlpatterns = [
     path('like', like_view.like_index , name='like_index'),
     path('like/add/<int:product_id>', like_view.add_like , name='add_like'),
     path('like/remove/<int:product_id>', like_view.like_remove , name='like_remove'),
+    
+    #Checkout 
+    path('checkout', checkout_view.checkout_index, name="checkout_index")
 
 ]

@@ -231,10 +231,13 @@
                                             class="price_symbole"></span></span>{{request.session.panier.sub_total_ht | formater_prix}}</p>
                                 <p  class="cart_buttons"><a 
                                         routerlink="/cart" class="btn btn-fill-line view-cart"
-                                        ng-reflect-router-link="/cart" href="/cart">View Cart</a><a
-                                         routerlink="/checkout"
-                                        class="btn btn-fill-out checkout" ng-reflect-router-link="/checkout"
-                                        href="/checkout">Checkout</a></p>
+                                        ng-reflect-router-link="/cart" href="/cart">View Cart</a>
+                                        <a
+                                        
+                                        class="btn btn-fill-out checkout" 
+                                        href="{% url 'shop:checkout_index' %}">Checkout
+                                       </a>
+                                </p>
                             </div>
                         </div>
                     </li>

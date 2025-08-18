@@ -1,0 +1,188 @@
+{% extends 'base_checkout.html' %}
+{% load priceFilter %}
+
+{% block content %}
+
+
+<div  class="main_content">
+    <div  class="section">
+        <div  class="container">
+            
+            <div  class="row">
+                <div  class="col-md-6">
+                    <div  class="heading_s1">
+                        <h4 >Billing Details</h4>
+                        <!--  Si l'utilisateur est connecter  -->
+                        {% if user.is_authenticated %}
+                            {% if user.addresses.all %}  <!--  Si l'utilisateur a des addresse alors  -->
+                                 <!--  select de toutes les addresse  -->
+                            <select name="address_billing_id" id="address_billing_id" class="form-control">
+                                {% for address in  user.addresses.all %} <!--  on les affiche   -->
+                                    <option value="{{address.id }}"> {{address.full_name}} - {{address.street}} {{address.city}} {{address.code_postal}} {{address.state}}  </option>
+                                {% endfor %}
+                            </select>                           
+                                <!--  checkbox de demande d'addresse de facturation -->
+                                <div class="form-check form-switch"> 
+                                    <input class="form-check-input" type="checkbox" role="switch" id="add_shipping_address" >
+                                    <label class="form-check-label" for="add_shipping_address">veux-tu ajouter une addresse de facturation ? </label>
+                                </div>
+
+                                 <!--  select à afficher uniquement s'il veut une autre addresse de facturation  -->
+                                <div class="heading_s1 d-none  m-3 " id="select_shipping">
+                                    <h4 >Shipping Details</h4>
+                                    <select name="address_billing_id" id="address_billing_id" class="form-control">
+                                    {% for address in  user.addresses.all %} <!--  on les affiche   -->
+                                        <option value="{{address.id }}"> {{address.full_name}} - {{address.street}} {{address.city}} {{address.code_postal}} {{address.state}}  </option>
+                                    {% endfor %}
+                                    </select> 
+                                </div>
+                                <!--  checkbox de demande  -->
+                                <div class="form-check form-switch"> 
+                                    <input class="form-check-input" type="checkbox" role="switch" id="add_new_address" >
+                                    <label class="form-check-label" for="add_new_address">You want add new address ? </label>
+                                </div>
+                            <!--  Si l'utilisateur veut ajouter une autre addresse alors on affiche le formulaire   -->
+                                <form action="" method="post" id="form_new_address" class="d-none" >
+                                {% csrf_token %}
+                                    {{form_address}}
+                                <button type="submit" class="btn btn-fill-out mt-2 ">Save </button>
+                                </form>
+                        
+
+
+                            {% else %}
+
+
+                            <form action="" method="post">
+                                {% csrf_token %}
+                                    {{form_address}}
+                                <button type="submit" class="btn btn-fill-out mt-2 ">Save </button>
+                            </form>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <div  class="heading_s1">
+                        <h4 > Change Carrrier </h4>
+                         <select id=""  class="form-control select_carrier" name="carrier" >
+                        {% for transporteur in transporteurs %}
+                            <option    value="{{transporteur.id}}" {% if transporteur.id == request.session.panier.carrier_id %} selected {% endif %}     > {{ transporteur.name }} ({{transporteur.price}}) </option>
+                        {% endfor %}
+
+                    </select>
+                    </div>
+                    
+                </div>
+                <div  class="col-md-6">
+                    <div  class="order_review">
+                        <div  class="heading_s1">
+                            <h4 >Your Orders</h4>
+                        </div>
+                        <div  class="table-responsive order_table">
+                            <table  class="table">
+                                <thead >
+                                    <tr >
+                                        <th>Image </th>
+                                        <th >Product</th>
+                                        <th >Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody >
+                                    {% for item in  request.session.panier.items %}
+                                    <tr >
+                                        <td>
+                                            <img src="{{item.product.image}}" alt="{{item.product.name}}" class="img-fluid"  width="25" height="15" >
+                                        </td>
+                                        <td >{{item.product.name}} <span
+                                                 class="product-qty">x {{item.quantity}}</span>
+                                        </td>
+                                        <td >{{item.sub_total_ttc | formater_prix}}</td>
+                                    </tr>
+                                    {% endfor %}
+
+                                </tbody>
+                                <tfoot >
+                                    <tr >
+                                        <th >SubTotal</th>
+                                        <td></td>
+                                        <td  class="product-subtotal"></td>
+                                    </tr>
+                                     <tr >
+                                        <th >HT </th>
+                                        <td></td>
+                                        <td >{{request.session.panier.sub_total_ht | formater_prix }}</td>
+                                    </tr>
+                                     <tr >
+                                        <th >Taxe </th>
+                                        <td></td>
+                                        <td >{{request.session.panier.taxe_amount | formater_prix }}</td>
+                                    </tr>
+                                    <tr >
+                                        <th >Shipping <span class="carrier_select"> ({{request.session.panier.carrier_name}})   </span> </th>
+                                        <td></td>
+                                        <td >{{request.session.panier.shipping_price | formater_prix }}</td>
+                                    </tr>
+                                    <tr >
+                                        <th >Total</th>
+                                        <td></td>
+                                        <td  class="product-subtotal"> {{request.session.panier.sub_total_with_shipping | formater_prix}}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div  class="payment_method">
+                           
+                        </div><a  href="#" class="btn btn-fill-out btn-block">Pay now
+                            ( {{request.session.panier.sub_total_with_shipping | formater_prix}})</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const option= document.querySelector('select.select_carrier')
+    const inputChecked= document.querySelector('input#add_new_address')
+    const inputShippingChecked= document.querySelector('input#add_shipping_address')
+    function displayForm(e) {      
+          document.querySelector('form#form_new_address').classList.toggle('d-none')   
+    }
+
+     function displaySelect(e) {      
+          document.querySelector('div#select_shipping').classList.toggle('d-none')   
+    }
+
+    inputChecked.addEventListener('change', displayForm )
+    inputShippingChecked.addEventListener('change', displaySelect )
+
+    /*  Fonction d'envoie de donnée via l'url  */
+    function handleChange(e) {
+        console.log(e.currentTarget.value)
+        const {name, value} = event.target
+        if (! value) {
+            return
+        }
+        const queryParams = new URLSearchParams(window.location.search)
+        if(queryParams.has(name)) {
+            if( value == queryParams.get(name)) {
+                return 
+            }
+            queryParams.set(name, value)
+        } else {
+            queryParams.append(name, value)
+        }
+        const newUrl= `${window.location.origin}${window.location.pathname}?${queryParams.toString()}`
+
+        console.log(queryParams)
+        
+        console.log(newUrl)
+        
+        window.location.href=  newUrl;
+
+    }
+    option.addEventListener('change', handleChange)
+</script>
+{% endblock %}

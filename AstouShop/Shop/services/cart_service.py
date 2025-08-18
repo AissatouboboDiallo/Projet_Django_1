@@ -1,5 +1,6 @@
 
 from django.contrib import messages
+from django.shortcuts import get_object_or_404
 from Shop.models import Transporteur, Setting, Products  # Importez vos mod�les ici
 
 class CartService:
@@ -52,7 +53,15 @@ class CartService:
             'sub_total_with_shipping': 0,
             'cart_count': 0,
         }
-        carrier = request.session.get('carrier')
+        # Recuperer le carrier selectionner 
+        
+        id_carrier= request.GET.get('carrier',1)
+        if 'id_carrier' in request.GET and request.GET.get['carrier'] != '':
+            id_carrier = request.GET.get['carrier']
+            request.session['carrier']= id_carrier
+        
+        carrier = get_object_or_404(Transporteur, id=id_carrier) 
+        
         if not carrier:
             carrier = Transporteur.objects.first()
         
@@ -82,6 +91,7 @@ class CartService:
                 result['cart_count'] += quantity
         
         result['carrier_name'] = carrier.name
+        result['carrier_id'] = carrier.id
         result['shipping_price'] = round(carrier.price, 2)
         result['taxe_amount'] = round(result['sub_total'] / (1 + tax_rate) * tax_rate, 2)
         result['sub_total_ht'] = round(result['sub_total'] / (1 + tax_rate), 2)

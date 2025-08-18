@@ -62,7 +62,6 @@
                 </div>
             </div>
             <div  class="row">
-                <div  class="col-md-6"></div>
                 <div  class="col-md-6">
                     <div  class="border p-3 p-md-4">
                         <div  class="heading_s1 mb-3">
@@ -80,8 +79,8 @@
                                         <td  class="cart_total_amount">{{cart.taxe_amount |formater_prix}}</td>
                                     </tr>
                                     <tr >
-                                        <td  class="cart_total_label">Shipping</td>
-                                        <td  class="cart_total_amount">{{cart.shipping_price |formater_prix}}</td>
+                                        <td  class="cart_total_label">Shipping  <span class="carrier_select"> ({{cart.carrier_name}})   </span>  </td>
+                                        <td  class="cart_total_amount">{{cart.shipping_price |formater_prix}}  </td>
                                     </tr>
                                     <tr >
                                         <td  class="cart_total_label">Total</td>
@@ -94,9 +93,54 @@
                             ng-reflect-router-link="/checkout" href="/checkout">Proceed To CheckOut</a>
                     </div>
                 </div>
+                <div class="col-md-6">
+                    <div class="border p-3 p-md-4">
+                        <div  class="heading_s1 mb-3">
+                            <h6 >Liste Transporteurs </h6>
+                        </div>
+                        <select id=""  class="form-control select_carrier" name="carrier" >
+                        {% for transporteur in transporteurs %}
+                            <option    value="{{transporteur.id}}" {% if transporteur.id == cart.carrier_id %} selected {% endif %}     > {{ transporteur.name }} ({{transporteur.price}}) </option>
+                        {% endfor %}
+
+                    </select>
+                    </div>
+                    
+                </div>
             </div>
         </div>
 
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const option= document.querySelector('select.select_carrier')
+    function handleChange(e) {
+        console.log(e.currentTarget.value)
+        const {name, value} = event.target
+        if (! value) {
+            return
+        }
+        const queryParams = new URLSearchParams(window.location.search)
+        if(queryParams.has(name)) {
+            if( value == queryParams.get(name)) {
+                return 
+            }
+            queryParams.set(name, value)
+        } else {
+            queryParams.append(name, value)
+        }
+        const newUrl= `${window.location.origin}${window.location.pathname}?${queryParams.toString()}`
+
+        console.log(queryParams)
+        
+        console.log(newUrl)
+        
+        window.location.href=  newUrl;
+
+    }
+    option.addEventListener('change', handleChange)
+</script>
 {% endblock %}
